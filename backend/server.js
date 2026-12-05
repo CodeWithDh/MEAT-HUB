@@ -10,7 +10,7 @@ import flash from "connect-flash";
 // ================== CONFIG ==================
 dotenv.config();
 const app = express();
-const port = 8080;
+const port = 3002;
 
 // ================== ES MODULE PATH FIX ==================
 const __filename = fileURLToPath(import.meta.url);
@@ -24,15 +24,17 @@ app.use(methodOverride("_method"));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-app.use(session({
+app.use(
+  session({
     secret: "secret-key",
     resave: false,
     saveUninitialized: false,
     cookie: {
-        httpOnly: true,
-        maxAge: 1000 * 60 * 60
-    }
-}));
+      httpOnly: true,
+      maxAge: 1000 * 60 * 60,
+    },
+  }),
+);
 
 app.use(flash());
 
@@ -73,5 +75,5 @@ app.use("/employes", employes);
 
 // ================== SERVER ==================
 app.listen(port, () => {
-    console.log(`Server running at http://localhost:${port}`);
+  console.log(`Server running at http://localhost:${port}`);
 });
