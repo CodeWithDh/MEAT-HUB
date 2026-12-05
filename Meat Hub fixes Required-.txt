@@ -1,3 +1,30 @@
+05-dec-26
+All remaining fixes
+Area	Required change
+Exposed credentials	Rotate the Twilio token, Twilio number credentials, Gmail App Password and any reused MySQL password. Real-looking credentials are currently hardcoded in public files.
+sendOtp.js	Remove every `
+db.js	Remove the hardcoded root credentials, switch to createPool(), and use DB_HOST, DB_USER, DB_PASSWORD, DB_NAME, DB_PORT.
+Node configuration	Use Node 24, remove the node npm dependency and move nodemon to development dependencies.
+Server configuration	Use `process.env.PORT
+Sessions	Use a MySQL session store; Express’s default memory store is unsuitable for production.
+Proxy/cookies	Trust CloudPanel’s local proxy and enable secure, httpOnly and sameSite cookie settings. GitHub
+Route protection	Billing, inventory, invoices, employees, menu editing, orders and invoice files currently need a common authentication middleware.
+Password reset	Add OTP expiry, attempt limits and a passwordResetVerified session flag. Currently /auth/newpass can be called without completing OTP verification.
+Password storage	Hash the admin password with bcryptjs; it is currently compared/stored as plain text.
+Frontend URL	Change http://localhost:8080/placeOrder to the relative URL /placeOrder.
+Generated files	Preserve Invoices/ during deployments and exclude it from rsync --delete.
+Database	Export/import the MySQL schema because the repository currently contains no SQL schema or migrations.
+Frontend build	Restore input.css and align frontend/package.json with its Tailwind lockfile.
+PDF generation	html-pdf is old and may fail on Ubuntu 24.04. We must test invoice generation and migrate to Puppeteer/PDFKit if required.
+Repository quality	Replace Meat Hub fixes Required-.txt with GitHub Issues or proper documentation.
+Deployment proof	Add CI, automatic deployment, health check, GitHub environment, README badge and DEPLOYMENT.md.
+
+
+
+
+
+
+
 Meat Hub fixes Required:-
 Not Working =>
 - Dividing into files : invoicegeneration is not working  done
@@ -12,6 +39,8 @@ Pending features=>
 3. billing
 4. inventory
 5. sales
+
+
 
 
 

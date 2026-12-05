@@ -9,7 +9,5 @@
   "scripts": {
     "start": "node backend/server.js"
   },
-  "dependencies": {
-    "nodemon": "^3.1.9"
-  }
+  "dependencies": {}
 }
