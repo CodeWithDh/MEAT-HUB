@@ -3,6 +3,11 @@ node_modules/
 .pnp
 .pnp.js
 
+# Generated project files
+.early.coverage/
+Invoices/*
+!Invoices/.gitkeep
+
 # Logs
 logs/
 *.log
