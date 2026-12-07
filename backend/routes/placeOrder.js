@@ -54,8 +54,14 @@ export async function generateInvoicePDF(invoiceData, outputFilePath) {
     QRCodePath: `data:image/png;base64,${qrBase64}`,
   });
 
+  const browserArgs =
+    process.env.PUPPETEER_NO_SANDBOX === "true"
+      ? ["--no-sandbox", "--disable-setuid-sandbox"]
+      : [];
+
   const browser = await puppeteer.launch({
     headless: true,
+    args: browserArgs,
   });
 
   try {
