@@ -125,7 +125,7 @@ function placeOrder() {
         .value.replace("₹", "")
         .trim();
 
-    fetch("http://localhost:8080/placeOrder", {
+    fetch("/placeOrder", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({

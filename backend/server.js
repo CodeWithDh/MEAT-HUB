@@ -7,14 +7,14 @@ import methodOverride from "method-override";
 import session from "express-session";
 import flash from "connect-flash";
 
-// ================== CONFIG ==================
-dotenv.config();
-const app = express();
-const port = 3002;
-
 // ================== ES MODULE PATH FIX ==================
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// ================== CONFIG ==================
+dotenv.config({ path: path.resolve(__dirname, "../.env") });
+const app = express();
+const port = process.env.SERVER_PORT || 3002;
 
 // ================== DATABASE ==================
 import db from "./config/db.js";
@@ -26,7 +26,7 @@ app.use(express.urlencoded({ extended: true }));
 
 app.use(
   session({
-    secret: "secret-key",
+    secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
     cookie: {

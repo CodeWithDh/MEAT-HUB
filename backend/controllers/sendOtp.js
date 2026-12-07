@@ -1,13 +1,22 @@
+import dotenv from "dotenv";
+import path from "path";
+import { fileURLToPath } from "url";
+import twilio from "twilio";
+import nodemailer from "nodemailer";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+dotenv.config({ path: path.resolve(__dirname, "../../.env") });
+
 // Function to generate OTP
 export function createOtp() {
     return Math.floor(100000 + Math.random() * 900000).toString();
 }
 
 // SMS verification
-import twilio from "twilio";
-const accountSid = process.env.TWILIO_ACCOUNT_SID || 'AC04927112f9f5f0e4cd35dc340a002006'; // Your Twilio Account SID
-const authToken = process.env.TWILIO_AUTH_TOKEN || 'b1c039d5f6b8dd06cf5b9c412eeeaf37'; // Your Twilio Auth Token
-const twilioPhoneNumber = process.env.TWILIO_PHONE_NUMBER || '+13158884791'; // Your Twilio phone number
+const accountSid = process.env.TWILIO_ACCOUNT_SID;
+const authToken = process.env.TWILIO_AUTH_TOKEN;
+const twilioPhoneNumber = process.env.TWILIO_PHONE_NUMBER;
 
 const client = twilio(accountSid, authToken);
 
@@ -30,9 +39,6 @@ export async function sendCustomOtp(phoneNumber, otp) {
     }
 }
 
-// Email sending function
-import nodemailer from "nodemailer";
-
 export async function sendEmail(email, otp) {
     try {
         const auth = nodemailer.createTransport({
@@ -40,8 +46,8 @@ export async function sendEmail(email, otp) {
             secure: true,
             port: 465,
             auth: {
-                user: process.env.GMAIL_USER || "iamuniguy@gmail.com",
-                pass: process.env.GMAIL_PASS || "czuv eics xbnk gvhy",
+                user: process.env.GMAIL_USER,
+                pass: process.env.GMAIL_PASS,
             }
         });
 

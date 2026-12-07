@@ -35,7 +35,7 @@ export async function generateInvoicePDF(invoiceData, outputFilePath) {
         "invoice.ejs"
     );
 
-    const upiId = "codewithdh@okicici";
+    const upiId = process.env.UPI_ID;
     const upiQR = `upi://pay?pa=${upiId}&am=${invoiceData.grandTotal}&cu=INR`;
 
     const qrPath = path.join(

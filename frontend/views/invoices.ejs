@@ -1,73 +1,249 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/style/output.css" />
-    <title><%= pageTitle %> - The Meat-Hub</title>
-    <style>
-    ::-webkit-scrollbar {
-      width: 3px; 
-      height: 4px; 
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/style/output.css" />
+  <title><%= pageTitle %> - The Meat-Hub</title>
+  <style>
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff0000, #b30000); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #cc0000, #800000); }
+
+    .mh-page {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      color: #fff;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent; 
+    .mh-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid #991b1b;
+      padding-bottom: 1rem;
+      padding-left: 2.5rem;
     }
-    ::-webkit-scrollbar-thumb {
-      background: linear-gradient(180deg, #ffffff, #ffffff);
-      border-radius: 10px;
+    .mh-title-wrap { display: flex; align-items: center; gap: 0.75rem; }
+    .mh-title { font-size: 1.75rem; font-weight: 700; margin: 0; letter-spacing: 0.02em; }
+    .mh-badge {
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid #dc2626;
+      color: #fecaca;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.2rem 0.65rem;
+      border-radius: 9999px;
     }
-    ::-webkit-scrollbar-thumb:hover {
-      background: linear-gradient(180deg, #7e7d7d, #5e5959); 
+    .mh-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; }
+    .mh-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.5rem 0.95rem;
+      border-radius: 0.45rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
     }
-    </style>
+    .mh-btn:active { transform: scale(0.98); }
+    .mh-btn-blue { background: #2563eb; border-color: #3b82f6; }
+    .mh-btn-blue:hover { background: #1d4ed8; }
+    .mh-btn-green { background: #16a34a; border-color: #22c55e; }
+    .mh-btn-green:hover { background: #15803d; }
+    .mh-btn-red { background: #dc2626; border-color: #ef4444; }
+    .mh-btn-red:hover { background: #b91c1c; }
+    .mh-btn-ghost { background: rgba(127, 29, 29, 0.45); border-color: #991b1b; color: #fecaca; }
+    .mh-btn-ghost:hover { background: rgba(153, 27, 27, 0.7); color: #fff; }
+
+    .mh-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .mh-search {
+      width: 100%;
+      max-width: 22rem;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid #7f1d1d;
+      border-radius: 0.45rem;
+      padding: 0.5rem 0.85rem;
+      color: #fff;
+      font-size: 0.9rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    .mh-search:focus { border-color: #ef4444; }
+    .mh-search::placeholder { color: #9ca3af; }
+
+    .mh-card {
+      flex: 1;
+      min-height: 0;
+      background: rgba(69, 10, 10, 0.38);
+      border: 1px solid #7f1d1d;
+      border-radius: 0.65rem;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .mh-table-wrap { flex: 1; overflow-y: auto; }
+    .mh-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .mh-table thead th {
+      position: sticky;
+      top: 0;
+      z-index: 5;
+      background: #7f1d1d;
+      color: #fecaca;
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      padding: 0.8rem 1rem;
+      border-bottom: 1px solid #991b1b;
+    }
+    .mh-table tbody tr {
+      border-bottom: 1px solid rgba(127, 29, 29, 0.65);
+      transition: background-color 0.15s ease;
+    }
+    .mh-table tbody tr:hover { background: rgba(153, 27, 27, 0.25); }
+    .mh-table td { padding: 0.7rem 1rem; vertical-align: middle; font-size: 0.9rem; }
+    .mh-file-name { font-weight: 600; color: #f9fafb; word-break: break-all; }
+    .mh-meta { color: #d1d5db; font-size: 0.85rem; }
+    .mh-size-pill {
+      display: inline-block;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid #7f1d1d;
+      color: #fca5a5;
+      padding: 0.15rem 0.55rem;
+      border-radius: 0.35rem;
+      font-size: 0.8rem;
+      font-family: monospace;
+    }
+    .mh-empty {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem 1rem;
+      color: #9ca3af;
+      text-align: center;
+      gap: 0.5rem;
+    }
+  </style>
 </head>
 <body class="text-white">
 <%- include("include/menu.ejs") -%>
 
 <main class="w-full h-screen flex">
-  <div class="menu w-full h-screen text-white flex flex-col gap-4 p-6">
-    <div class="flex items-center justify-between relative border-b border-gray-600 pb-4">
-      <p style="font-size: 2rem;" class="font-bold w-1/2 mx-auto text-center"><%= pageTitle %></p>
-      <div class="flex gap-4 items-center">
-          <a href="/invoices/download-all" class="hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition">Download All (ZIP)</a>
-          
-          <form method="POST" action="/invoices/all?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete ALL invoices? This action cannot be undone.');">
-              <button type="submit" style="margin-right: 1rem;" class="bg-red-600 hover:bg-red-700 text-white font-semibold py-2 px-2 rounded transition">Delete All</button>
-          </form>
-          <button onclick="window.history.back()" class="ml-4 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded shadow border border-red-500 transition flex items-center gap-2">
-            <span class="text-xl leading-none">&larr;</span> Back
-          </button>
+  <div class="menu mh-page">
+    <header class="mh-header">
+      <div class="mh-title-wrap">
+        <h1 class="mh-title"><%= pageTitle %></h1>
+        <span class="mh-badge"><%= invoices ? invoices.length : 0 %> files</span>
       </div>
+      <div class="mh-actions">
+        <% if (invoices && invoices.length > 0) { %>
+          <a href="/invoices/download-all" class="mh-btn mh-btn-blue">Download All (ZIP)</a>
+          <form method="POST" action="/invoices/all?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete ALL invoices? This action cannot be undone.');" style="margin:0;">
+            <button type="submit" class="mh-btn mh-btn-ghost">Delete All</button>
+          </form>
+        <% } %>
+        <button onclick="window.history.back()" class="mh-btn mh-btn-red">&larr; Back</button>
+      </div>
+    </header>
+
+    <div class="mh-toolbar">
+      <input
+        type="text"
+        id="invoice-search"
+        class="mh-search"
+        placeholder="Search invoices by filename or date..."
+      />
+      <span id="invoice-count-label" class="mh-meta">
+        Showing <%= invoices ? invoices.length : 0 %> of <%= invoices ? invoices.length : 0 %> invoices
+      </span>
     </div>
 
-    <div class="w-full border-2 border-gray-500 rounded flex flex-col h-full overflow-y-auto p-4 mt-2">
-      <ul class="flex flex-col w-full gap-2">
-        <% if (invoices && invoices.length > 0) { %>
-          <% for (let invoice of invoices) { %>
-            <li class="flex items-center justify-between text-white p-3 hover:bg-gray-800 transition duration-200 border-b border-gray-700 w-full">
-              <div class="flex flex-col">
-                <span class="font-semibold text-lg"><%= invoice.filename %></span>
-                <span class="text-sm text-gray-400"><%= new Date(invoice.date).toLocaleString() %> • <%= invoice.size %></span>
-              </div>
-              
-              <div class="flex items-center gap-4">
-                <a href="<%= invoice.url %>" download class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded transition">Download</a>
-                
-                <form method="POST" action="/invoices/<%= invoice.filename %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this invoice?');">
-                  <button type="submit" class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded transition">Delete</button>
-                </form>
-              </div>
-            </li>
-          <% } %>
-        <% } else { %>
-          <div class="flex items-center justify-center h-full">
-            <p class="text-gray-400 text-xl font-semibold">No invoices generated yet.</p>
-          </div>
-        <% } %>
-      </ul>
-    </div>
+    <section class="mh-card">
+      <% if (invoices && invoices.length > 0) { %>
+        <div class="mh-table-wrap">
+          <table class="mh-table">
+            <thead>
+              <tr>
+                <th>Invoice File</th>
+                <th>Generated On</th>
+                <th>Size</th>
+                <th style="text-align:right;">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="invoice-tbody">
+              <% for (let invoice of invoices) { %>
+                <tr class="invoice-row" data-search="<%= (invoice.filename + ' ' + new Date(invoice.date).toLocaleString()).toLowerCase() %>">
+                  <td>
+                    <span class="mh-file-name">📄 <%= invoice.filename %></span>
+                  </td>
+                  <td class="mh-meta"><%= new Date(invoice.date).toLocaleString() %></td>
+                  <td><span class="mh-size-pill"><%= invoice.size %></span></td>
+                  <td>
+                    <div class="mh-actions" style="justify-content:flex-end;">
+                      <a href="<%= invoice.url %>" target="_blank" class="mh-btn mh-btn-ghost">View</a>
+                      <a href="<%= invoice.url %>" download class="mh-btn mh-btn-green">Download</a>
+                      <form method="POST" action="/invoices/<%= invoice.filename %>?_method=DELETE" onsubmit="return confirm('Are you sure you want to delete this invoice?');" style="margin:0;">
+                        <button type="submit" class="mh-btn mh-btn-red">Delete</button>
+                      </form>
+                    </div>
+                  </td>
+                </tr>
+              <% } %>
+            </tbody>
+          </table>
+        </div>
+      <% } else { %>
+        <div class="mh-empty">
+          <p style="font-size:1.15rem; font-weight:600; color:#fecaca; margin:0;">No invoices generated yet</p>
+          <p style="font-size:0.9rem; margin:0;">Invoices created from Orders or Manual Billing will appear here.</p>
+        </div>
+      <% } %>
+    </section>
   </div>
 </main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const searchInput = document.getElementById("invoice-search");
+    const rows = document.querySelectorAll(".invoice-row");
+    const countLabel = document.getElementById("invoice-count-label");
+    const total = rows.length;
+
+    if (!searchInput) return;
+
+    searchInput.addEventListener("input", () => {
+      const q = searchInput.value.trim().toLowerCase();
+      let visible = 0;
+      rows.forEach((row) => {
+        const match = !q || row.dataset.search.includes(q);
+        row.style.display = match ? "" : "none";
+        if (match) visible++;
+      });
+      if (countLabel) {
+        countLabel.textContent = `Showing ${visible} of ${total} invoices`;
+      }
+    });
+  });
+</script>
 </body>
 </html>

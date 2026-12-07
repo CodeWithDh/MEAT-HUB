@@ -6,123 +6,254 @@
     <link rel="stylesheet" href="/style/output.css" />
     <title>Manual Billing - The Meat-Hub</title>
     <style>
-      ::-webkit-scrollbar {
-        width: 3px;
-        height: 4px;
+      ::-webkit-scrollbar { width: 4px; height: 4px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff0000, #b30000); border-radius: 10px; }
+      ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #cc0000, #800000); }
+
+      .bill-page {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        flex-direction: column;
+        gap: 1.25rem;
+        padding: 1.5rem 2rem;
+        overflow-y: auto;
+        color: #fff;
       }
-      ::-webkit-scrollbar-track {
-        background: transparent;
+      .bill-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid #991b1b;
+        padding-bottom: 0.9rem;
+        padding-left: 2.5rem;
       }
-      ::-webkit-scrollbar-thumb {
-        background: linear-gradient(180deg, #ffffff, #ffffff);
-        border-radius: 10px;
+      .bill-title { font-size: 1.75rem; font-weight: 700; margin: 0; }
+      .bill-back-btn {
+        background: #dc2626;
+        border: 1px solid #ef4444;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.45rem 0.95rem;
+        border-radius: 0.45rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
       }
-      ::-webkit-scrollbar-thumb:hover {
-        background: linear-gradient(180deg, #7e7d7d, #5e5959);
+      .bill-back-btn:hover { background: #b91c1c; }
+
+      .bill-layout {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        gap: 1.25rem;
+        align-items: start;
       }
+      @media (max-width: 900px) {
+        .bill-layout { grid-template-columns: 1fr; }
+      }
+
+      .bill-card {
+        background: rgba(69, 10, 10, 0.4);
+        border: 1px solid #7f1d1d;
+        border-radius: 0.65rem;
+        padding: 1.25rem;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      }
+      .bill-section-title {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #fecaca;
+        margin: 0 0 1rem 0;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+      }
+
+      .bill-col-labels {
+        display: grid;
+        grid-template-columns: 2.4fr 1fr 0.8fr 0.9fr 42px;
+        gap: 0.75rem;
+        padding: 0 0.75rem 0.5rem 0.75rem;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: #fca5a5;
+        border-bottom: 1px solid #7f1d1d;
+        margin-bottom: 0.75rem;
+      }
+      .item-row {
+        display: grid;
+        grid-template-columns: 2.4fr 1fr 0.8fr 0.9fr 42px;
+        gap: 0.75rem;
+        align-items: center;
+        background: rgba(0, 0, 0, 0.3);
+        border: 1px solid rgba(127, 29, 29, 0.8);
+        border-radius: 0.5rem;
+        padding: 0.65rem 0.75rem;
+      }
+      @media (max-width: 640px) {
+        .bill-col-labels { display: none; }
+        .item-row { grid-template-columns: 1fr 1fr; }
+      }
+
+      .bill-input {
+        width: 100%;
+        background: rgba(0, 0, 0, 0.45);
+        border: 1px solid #7f1d1d;
+        border-radius: 0.4rem;
+        color: #fff;
+        padding: 0.45rem 0.65rem;
+        font-size: 0.9rem;
+        outline: none;
+        transition: border-color 0.15s ease;
+      }
+      .bill-input:focus { border-color: #ef4444; }
+      .bill-input::placeholder { color: #9ca3af; }
+
+      .row-total {
+        font-size: 1rem;
+        font-weight: 700;
+        color: #4ade80;
+        text-align: right;
+      }
+      .remove-btn {
+        background: rgba(220, 38, 38, 0.25);
+        border: 1px solid #dc2626;
+        color: #fca5a5;
+        width: 34px;
+        height: 34px;
+        border-radius: 0.4rem;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.15s ease;
+      }
+      .remove-btn:hover { background: #dc2626; color: #fff; }
+
+      .bill-add-btn {
+        background: #2563eb;
+        border: 1px solid #3b82f6;
+        color: #fff;
+        font-weight: 600;
+        padding: 0.5rem 1rem;
+        border-radius: 0.45rem;
+        cursor: pointer;
+        font-size: 0.875rem;
+        margin-top: 0.9rem;
+        transition: background-color 0.15s ease;
+      }
+      .bill-add-btn:hover { background: #1d4ed8; }
+
+      .bill-summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.55rem 0;
+        font-size: 0.9rem;
+        color: #d1d5db;
+        border-bottom: 1px solid rgba(127, 29, 29, 0.6);
+      }
+      .bill-grand-box {
+        margin: 1rem 0;
+        padding: 0.9rem 1rem;
+        background: rgba(22, 163, 74, 0.15);
+        border: 1px solid #22c55e;
+        border-radius: 0.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .bill-submit-btn {
+        width: 100%;
+        background: #dc2626;
+        border: 1px solid #ef4444;
+        color: #fff;
+        font-weight: 700;
+        font-size: 1rem;
+        padding: 0.75rem 1rem;
+        border-radius: 0.5rem;
+        cursor: pointer;
+        transition: background-color 0.15s ease;
+      }
+      .bill-submit-btn:hover { background: #b91c1c; }
+      .bill-submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
     </style>
   </head>
   <body class="text-white">
     <%- include("include/menu.ejs") -%>
 
     <main class="w-full h-screen flex">
-      <div
-        class="menu w-full h-screen text-white flex flex-col gap-6 p-6 overflow-y-auto"
-      >
-        <div class="flex items-center justify-between border-b border-red-800 pb-4 relative">
-          <h2 style="font-size: 2rem" class="text-3xl font-bold w-1/2 mx-auto text-center">
-            Manual Billing
-          </h2>
-          <button onclick="window.history.back()" class="absolute right-0 top-0 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded shadow border border-red-500 transition flex items-center gap-2">
-            <span class="text-xl leading-none">&larr;</span> Back
-          </button>
-        </div>
+      <div class="menu bill-page">
+        <header class="bill-header">
+          <h1 class="bill-title">Manual Billing</h1>
+          <button onclick="window.history.back()" class="bill-back-btn">&larr; Back</button>
+        </header>
 
-        <div
-          class="w-full border-2 border-red-900 rounded flex flex-col p-6 mt-2 bg-red-950 bg-opacity-40 shadow-lg"
-        >
-          <form id="billing-form" class="w-full flex flex-col gap-4">
-            <div id="items-container" class="flex flex-col gap-4">
-              <!-- Initial Item Row -->
-              <div
-                class="item-row flex items-end gap-4 bg-red-950 bg-opacity-60 p-4 rounded border border-red-900"
-              >
-                <div class="flex flex-col w-2/5">
-                  <label class="text-sm text-gray-300 mb-1"
-                    >Custom Item Name</label
-                  >
-                  <input
-                    type="text"
-                    name="itemName"
-                    class="bg-transparent border-b border-gray-500 text-white px-2 py-1 focus:outline-none focus:border-white transition-colors item-name"
-                    required
-                    placeholder="e.g. Special Platter"
-                  />
-                </div>
-                <div class="flex flex-col w-1/5">
-                  <label class="text-sm text-gray-300 mb-1">Price (&#8377;)</label>
-                  <input
-                    type="number"
-                    name="itemPrice"
-                    class="bg-transparent border-b border-gray-500 text-white px-2 py-1 focus:outline-none focus:border-white transition-colors item-price"
-                    required
-                    min="0"
-                    value="0"
-                  />
-                </div>
-                <div class="flex flex-col w-1/5">
-                  <label class="text-sm text-gray-300 mb-1">Quantity</label>
-                  <input
-                    type="number"
-                    name="quantity"
-                    class="bg-transparent border-b border-gray-500 text-white px-2 py-1 focus:outline-none focus:border-white transition-colors item-qty"
-                    required
-                    min="1"
-                    value="1"
-                  />
-                </div>
-                <div class="flex flex-col w-1/5 text-right">
-                  <label class="text-sm text-gray-300 mb-1">Total</label>
-                  <span class="text-lg font-semibold text-green-400 row-total"
-                    >&#8377;0</span
-                  >
-                </div>
-                <button
-                  type="button"
-                  class="remove-btn bg-red-600 hover:bg-red-700 text-white px-3 py-1 rounded transition ml-2 hidden"
-                >
-                  X
-                </button>
+        <form id="billing-form" class="bill-layout">
+          <!-- Line Items -->
+          <section class="bill-card">
+            <h2 class="bill-section-title">Bill Items</h2>
+
+            <div class="bill-col-labels">
+              <span>Item Name</span>
+              <span>Price (&#8377;)</span>
+              <span>Qty</span>
+              <span style="text-align:right;">Total</span>
+              <span></span>
+            </div>
+
+            <div id="items-container" style="display:flex; flex-direction:column; gap:0.6rem;">
+              <div class="item-row">
+                <input
+                  type="text"
+                  name="itemName"
+                  class="bill-input item-name"
+                  required
+                  placeholder="e.g. Special Platter"
+                />
+                <input
+                  type="number"
+                  name="itemPrice"
+                  class="bill-input item-price"
+                  required
+                  min="0"
+                  step="0.01"
+                  value="0"
+                />
+                <input
+                  type="number"
+                  name="quantity"
+                  class="bill-input item-qty"
+                  required
+                  min="1"
+                  value="1"
+                />
+                <span class="row-total">&#8377;0</span>
+                <button type="button" class="remove-btn hidden" title="Remove item">&times;</button>
               </div>
             </div>
 
-            <div class="flex justify-between items-center mt-4">
-              <button
-                type="button"
-                id="add-item-btn"
-                class="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded transition border border-blue-500"
-              >
-                + Add Another Item
-              </button>
+            <button type="button" id="add-item-btn" class="bill-add-btn">+ Add Another Item</button>
+          </section>
 
-              <div
-                class="text-2xl font-bold text-green-400 border border-green-500 p-3 rounded bg-green-900 bg-opacity-20"
-              >
-                Grand Total: <span id="grand-total">₹0</span>
-              </div>
+          <!-- Summary Sidebar -->
+          <aside class="bill-card">
+            <h2 class="bill-section-title">Invoice Summary</h2>
+            <div class="bill-summary-row">
+              <span>Line Items</span>
+              <span id="item-count">1</span>
             </div>
-
-            <div class="flex justify-end mt-6 pt-4 border-t border-gray-600">
-              <button
-                type="submit"
-                id="generate-btn"
-                class="bg-red-600 hover:bg-red-700 text-white font-bold p-3 rounded transition text-lg shadow-lg w-1/2 mx-auto mt-4"
-              >
-                Generate Invoice PDF
-              </button>
+            <div class="bill-summary-row">
+              <span>Date</span>
+              <span><%= new Date().toLocaleDateString("en-GB") %></span>
             </div>
-          </form>
-        </div>
+            <div class="bill-grand-box">
+              <span style="font-weight:600; color:#bbf7d0;">Grand Total</span>
+              <span id="grand-total" style="font-size:1.45rem; font-weight:800; color:#4ade80;">&#8377;0</span>
+            </div>
+            <button type="submit" id="generate-btn" class="bill-submit-btn">
+              Generate Invoice PDF
+            </button>
+          </aside>
+        </form>
       </div>
     </main>
 
@@ -131,6 +262,7 @@
         const itemsContainer = document.getElementById("items-container");
         const addItemBtn = document.getElementById("add-item-btn");
         const grandTotalEl = document.getElementById("grand-total");
+        const itemCountEl = document.getElementById("item-count");
         const billingForm = document.getElementById("billing-form");
         const generateBtn = document.getElementById("generate-btn");
 
@@ -139,8 +271,7 @@
           const rows = document.querySelectorAll(".item-row");
 
           rows.forEach((row) => {
-            const price =
-              parseFloat(row.querySelector(".item-price").value) || 0;
+            const price = parseFloat(row.querySelector(".item-price").value) || 0;
             const qty = parseInt(row.querySelector(".item-qty").value) || 0;
             const total = price * qty;
             row.querySelector(".row-total").innerText = `₹${total}`;
@@ -148,8 +279,8 @@
           });
 
           grandTotalEl.innerText = `₹${grandTotal}`;
+          if (itemCountEl) itemCountEl.innerText = rows.length;
 
-          // Toggle visibility of remove buttons (hide if only 1 row)
           const removeBtns = document.querySelectorAll(".remove-btn");
           if (rows.length > 1) {
             removeBtns.forEach((btn) => btn.classList.remove("hidden"));
@@ -168,24 +299,19 @@
           newRow.querySelector(".item-qty").value = "1";
           newRow.querySelector(".row-total").innerText = "₹0";
 
-          newRow
-            .querySelector(".remove-btn")
-            .addEventListener("click", function () {
-              newRow.remove();
-              calculateTotals();
-            });
+          newRow.querySelector(".remove-btn").addEventListener("click", function () {
+            newRow.remove();
+            calculateTotals();
+          });
 
           itemsContainer.appendChild(newRow);
           calculateTotals();
         });
 
-        // Add event listener to the initial remove button just in case (though it starts hidden)
-        document
-          .querySelector(".remove-btn")
-          .addEventListener("click", function (e) {
-            e.target.closest(".item-row").remove();
-            calculateTotals();
-          });
+        document.querySelector(".remove-btn").addEventListener("click", function (e) {
+          e.target.closest(".item-row").remove();
+          calculateTotals();
+        });
 
         billingForm.addEventListener("submit", async (e) => {
           e.preventDefault();
@@ -198,11 +324,9 @@
           let total = 0;
 
           document.querySelectorAll(".item-row").forEach((row) => {
-            const itemName = row.querySelector(".item-name").value;
-            const itemPrice =
-              parseFloat(row.querySelector(".item-price").value) || 0;
-            const quantity =
-              parseInt(row.querySelector(".item-qty").value) || 0;
+            const itemName = row.querySelector(".item-name").value.trim();
+            const itemPrice = parseFloat(row.querySelector(".item-price").value) || 0;
+            const quantity = parseInt(row.querySelector(".item-qty").value) || 0;
 
             if (itemName && itemPrice >= 0 && quantity > 0) {
               items.push({ itemName, itemPrice, quantity });
@@ -227,10 +351,13 @@
             const data = await response.json();
 
             if (data.success) {
-              // Trigger download or redirect
               alert("Invoice generated successfully!");
-              window.location.href = data.invoiceUrl;
-              // Reset form
+              window.open(data.invoiceUrl, "_blank");
+              // Keep first row and reset form cleanly
+              const rows = document.querySelectorAll(".item-row");
+              rows.forEach((row, idx) => {
+                if (idx > 0) row.remove();
+              });
               billingForm.reset();
               calculateTotals();
             } else {

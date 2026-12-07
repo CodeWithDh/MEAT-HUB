@@ -1,42 +1,284 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="/style/output.css" />
-    <title><%= pageTitle %> - The Meat-Hub</title>
-    <style>
-    ::-webkit-scrollbar { width: 3px; height: 4px; }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="stylesheet" href="/style/output.css" />
+  <title><%= pageTitle %> - The Meat-Hub</title>
+  <style>
+    ::-webkit-scrollbar { width: 4px; height: 4px; }
     ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ffffff, #ffffff); border-radius: 10px; }
-    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #7e7d7d, #5e5959); }
-    </style>
+    ::-webkit-scrollbar-thumb { background: linear-gradient(180deg, #ff0000, #b30000); border-radius: 10px; }
+    ::-webkit-scrollbar-thumb:hover { background: linear-gradient(180deg, #cc0000, #800000); }
+
+    .inv-page {
+      width: 100%;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+      padding: 1.5rem 2rem;
+      overflow-y: auto;
+      color: #fff;
+    }
+    .inv-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      border-bottom: 1px solid #991b1b;
+      padding-bottom: 0.9rem;
+      padding-left: 2.5rem;
+    }
+    .inv-title { font-size: 1.75rem; font-weight: 700; margin: 0; }
+    .inv-back-btn {
+      background: #dc2626;
+      border: 1px solid #ef4444;
+      color: #fff;
+      font-weight: 600;
+      padding: 0.45rem 0.95rem;
+      border-radius: 0.45rem;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .inv-back-btn:hover { background: #b91c1c; }
+
+    /* KPI Strip */
+    .inv-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.75rem;
+    }
+    .inv-stat-card {
+      background: rgba(69, 10, 10, 0.45);
+      border: 1px solid #7f1d1d;
+      border-radius: 0.55rem;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .inv-stat-label { font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; color: #fca5a5; }
+    .inv-stat-val { font-size: 1.35rem; font-weight: 700; color: #fff; }
+    .inv-stat-val.warn { color: #f87171; }
+
+    /* Low stock compact strip */
+    .inv-alert-box {
+      background: rgba(127, 29, 29, 0.28);
+      border: 1px solid #dc2626;
+      border-radius: 0.55rem;
+      padding: 0.75rem 1rem;
+    }
+    .inv-alert-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+    }
+    .inv-alert-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      margin: 0;
+    }
+    .inv-alert-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 0.5rem;
+      margin-top: 0.65rem;
+    }
+    .inv-alert-pill {
+      background: rgba(0, 0, 0, 0.4);
+      border-left: 3px solid #ef4444;
+      border-radius: 0.35rem;
+      padding: 0.45rem 0.65rem;
+      font-size: 0.82rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    /* Filter Toolbar */
+    .inv-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .inv-tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    .inv-tab {
+      background: rgba(69, 10, 10, 0.45);
+      border: 1px solid #7f1d1d;
+      color: #fecaca;
+      padding: 0.4rem 0.85rem;
+      border-radius: 9999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: capitalize;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .inv-tab:hover { border-color: #ef4444; color: #fff; }
+    .inv-tab.active { background: #dc2626; border-color: #ef4444; color: #fff; }
+
+    .inv-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+    .inv-search {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid #7f1d1d;
+      border-radius: 0.45rem;
+      padding: 0.42rem 0.8rem;
+      color: #fff;
+      font-size: 0.875rem;
+      width: 15rem;
+      outline: none;
+    }
+    .inv-search:focus { border-color: #ef4444; }
+    .inv-search::placeholder { color: #9ca3af; }
+
+    /* Category Card & Compact Table */
+    .inv-section {
+      background: rgba(69, 10, 10, 0.36);
+      border: 1px solid #7f1d1d;
+      border-radius: 0.6rem;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+    .inv-section-head {
+      background: #7f1d1d;
+      padding: 0.6rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #991b1b;
+    }
+    .inv-section-title {
+      font-size: 1rem;
+      font-weight: 700;
+      color: #fecaca;
+      text-transform: capitalize;
+      margin: 0;
+    }
+    .inv-section-count { font-size: 0.78rem; color: #fca5a5; }
+    .inv-table { width: 100%; border-collapse: collapse; text-align: left; }
+    .inv-table th {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fca5a5;
+      padding: 0.5rem 0.9rem;
+      border-bottom: 1px solid rgba(153, 27, 27, 0.6);
+      background: rgba(0, 0, 0, 0.2);
+    }
+    .inv-table td {
+      padding: 0.45rem 0.9rem;
+      border-bottom: 1px solid rgba(127, 29, 29, 0.45);
+      font-size: 0.875rem;
+      vertical-align: middle;
+    }
+    .inv-table tbody tr:hover { background: rgba(153, 27, 27, 0.22); }
+    .inv-status-ok {
+      display: inline-block;
+      background: rgba(22, 163, 74, 0.2);
+      border: 1px solid #22c55e;
+      color: #86efac;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+    }
+    .inv-status-low {
+      display: inline-block;
+      background: rgba(220, 38, 38, 0.25);
+      border: 1px solid #ef4444;
+      color: #fca5a5;
+      font-size: 0.72rem;
+      font-weight: 600;
+      padding: 0.1rem 0.45rem;
+      border-radius: 9999px;
+    }
+    .inv-qty-input {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid #991b1b;
+      border-radius: 0.35rem;
+      color: #fff;
+      padding: 0.28rem 0.55rem;
+      width: 6rem;
+      font-size: 0.875rem;
+      outline: none;
+    }
+    .inv-qty-input:focus { border-color: #ef4444; }
+    .inv-save-btn {
+      background: #2563eb;
+      border: 1px solid #3b82f6;
+      color: #fff;
+      padding: 0.3rem 0.8rem;
+      border-radius: 0.35rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .inv-save-btn:hover { background: #1d4ed8; }
+  </style>
 </head>
 <body class="text-white">
 <%- include("include/menu.ejs") -%>
 
+<%
+  let totalItemsCount = 0;
+  tables.forEach(t => {
+    if (inventory[t]) totalItemsCount += inventory[t].length;
+  });
+  let lowAlertsCount = alerts ? alerts.length : 0;
+%>
+
 <main class="w-full h-screen flex">
-  <div class="menu w-full h-screen text-white flex flex-col gap-6 p-6 overflow-y-auto">
-    <div class="flex items-center justify-between border-b border-red-800 pb-4 relative">
-      <h2 style="font-size: 2rem;" class="text-3xl w-1/2 mx-auto font-bold text-center"><%= pageTitle %></h2>
-      <button onclick="window.history.back()" class="absolute right-0 top-0 bg-red-600 hover:bg-red-700 text-white font-bold py-2 px-4 rounded shadow border border-red-500 transition flex items-center gap-2">
-        <span class="text-xl leading-none">&larr;</span> Back
-      </button>
+  <div class="menu inv-page">
+    <header class="inv-header">
+      <h1 class="inv-title"><%= pageTitle %></h1>
+      <button onclick="window.history.back()" class="inv-back-btn">&larr; Back</button>
+    </header>
+
+    <!-- Summary KPIs -->
+    <div class="inv-stats">
+      <div class="inv-stat-card">
+        <span class="inv-stat-label">Categories</span>
+        <span class="inv-stat-val"><%= tables.length %></span>
+      </div>
+      <div class="inv-stat-card">
+        <span class="inv-stat-label">Total Items</span>
+        <span class="inv-stat-val"><%= totalItemsCount %></span>
+      </div>
+      <div class="inv-stat-card">
+        <span class="inv-stat-label">Low Stock</span>
+        <span class="inv-stat-val <%= lowAlertsCount > 0 ? 'warn' : '' %>"><%= lowAlertsCount %></span>
+      </div>
     </div>
 
-    <!-- LOW STOCK ALERTS -->
+    <!-- Collapsible Low Stock Alerts -->
     <% if (alerts && alerts.length > 0) { %>
-      <div class="bg-red-900 bg-opacity-20 border border-red-500 rounded p-4 shadow-lg">
-        <h3 class="text-xl font-bold text-red-500 mb-3 flex items-center gap-2">
-          <span>&#9888;&#65039;</span> Low Stock Alerts
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <div class="inv-alert-box">
+        <div class="inv-alert-head" id="toggle-alerts">
+          <h2 class="inv-alert-title">&#9888;&#65039; Low Stock Alerts (<%= alerts.length %>)</h2>
+          <span id="alert-chevron" style="font-size:0.8rem; color:#fca5a5;">Hide ▲</span>
+        </div>
+        <div class="inv-alert-grid" id="alerts-grid">
           <% alerts.forEach(alert => { %>
-            <div class="bg-black bg-opacity-40 border-l-4 border-red-500 p-3 rounded">
-              <p class="font-bold text-lg"><%= alert.name %> <span class="text-sm text-gray-400 font-normal capitalize">(<%= alert.table %>)</span></p>
-              <div class="flex justify-between mt-2 text-sm">
-                <span class="text-red-400 font-semibold">Current: <%= alert.quantity %></span>
-                <span class="text-gray-400">Min Required: <%= alert.minStock %></span>
+            <div class="inv-alert-pill">
+              <div>
+                <div style="font-weight:600; color:#fff;"><%= alert.name %></div>
+                <div style="font-size:0.72rem; color:#9ca3af; text-transform:capitalize;"><%= alert.table %></div>
+              </div>
+              <div style="text-align:right;">
+                <div style="color:#f87171; font-weight:700;"><%= alert.quantity %></div>
+                <div style="font-size:0.7rem; color:#9ca3af;">Min <%= alert.minStock %></div>
               </div>
             </div>
           <% }) %>
@@ -44,59 +286,145 @@
       </div>
     <% } %>
 
-    <!-- INVENTORY TABLES -->
-    <div class="flex flex-col gap-8">
-      <% tables.forEach(table => { %>
-        <div class="bg-red-950 bg-opacity-40 border border-red-900 rounded overflow-hidden shadow-lg">
-          <div class="bg-red-900 px-4 py-3 border-b border-red-800">
-            <h3 class="text-xl font-semibold capitalize tracking-wide text-red-200"><%= table %> Inventory</h3>
-          </div>
-          
-          <div class="p-4">
-            <% if (inventory[table] && inventory[table].length > 0) { %>
-              <div class="overflow-x-auto">
-                <table class="w-full text-left border-collapse">
-                  <thead>
-                    <tr class="text-red-300 border-b border-red-900">
-                      <th class="p-2 w-1/2">Item Name</th>
-                      <th class="p-2 w-1/4">Current Stock</th>
-                      <th class="p-2 w-1/4 text-right">Action</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    <% inventory[table].forEach(item => { %>
-                      <% 
-                        let name = item.stockName || "N/A";
-                        let qty = item.stockValue || 0;
-                        let isLow = Number(qty) < 10;
-                      %>
-                      <tr class="border-b border-red-900 hover:bg-red-900 hover:bg-opacity-20 transition">
-                        <form method="POST" action="/inventory/<%= table %>/<%= item.stockId %>?_method=PUT">
-                          <td class="p-2 font-medium <%= isLow ? 'text-red-400' : 'text-gray-200' %>">
-                            <%= name %>
-                            <% if (isLow) { %> <span class="text-xs ml-2 bg-red-600 text-white px-1.5 py-0.5 rounded">Low</span> <% } %>
-                          </td>
-                          <td class="p-2">
-                            <input type="number" name="stockValue" value="<%= qty %>" class="bg-transparent border-b border-red-700 text-white px-2 py-1 w-2/3 focus:outline-none focus:border-red-400 transition-colors">
-                          </td>
-                          <td class="p-2 text-right">
-                            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white px-4 py-1.5 rounded transition shadow">Update</button>
-                          </td>
-                        </form>
-                      </tr>
-                    <% }) %>
-                  </tbody>
-                </table>
-              </div>
-            <% } else { %>
-              <p class="text-gray-400 italic">No items found in <%= table %> category.</p>
-            <% } %>
-          </div>
-        </div>
-      <% }) %>
+    <!-- Category Tabs & Search -->
+    <div class="inv-toolbar">
+      <div class="inv-tabs">
+        <button type="button" class="inv-tab active" data-category="all">All Categories</button>
+        <% tables.forEach(table => { %>
+          <button type="button" class="inv-tab" data-category="<%= table %>"><%= table %></button>
+        <% }) %>
+      </div>
+
+      <div class="inv-controls">
+        <button type="button" id="low-only-btn" class="inv-tab">Low Stock Only</button>
+        <input type="text" id="inventory-search" class="inv-search" placeholder="Filter items by name..." />
+      </div>
     </div>
 
+    <!-- Compact Inventory Tables -->
+    <div style="display:flex; flex-direction:column; gap:1rem;">
+      <% tables.forEach(table => { %>
+        <section class="inv-section inventory-category" data-category="<%= table %>">
+          <div class="inv-section-head">
+            <h3 class="inv-section-title"><%= table %> Inventory</h3>
+            <span class="inv-section-count"><%= inventory[table] ? inventory[table].length : 0 %> items</span>
+          </div>
+
+          <% if (inventory[table] && inventory[table].length > 0) { %>
+            <div style="overflow-x:auto;">
+              <table class="inv-table">
+                <thead>
+                  <tr>
+                    <th style="width:45%;">Item Name</th>
+                    <th style="width:15%;">Status</th>
+                    <th style="width:22%;">Stock Qty</th>
+                    <th style="width:18%; text-align:right;">Action</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <% inventory[table].forEach(item => { %>
+                    <%
+                      let name = item.stockName || "N/A";
+                      let qty = item.stockValue || 0;
+                      let isLow = Number(qty) < 10;
+                    %>
+                    <tr class="inventory-row" data-name="<%= name.toLowerCase() %>" data-low="<%= isLow ? '1' : '0' %>">
+                      <form method="POST" action="/inventory/<%= table %>/<%= item.stockId %>?_method=PUT">
+                        <td style="font-weight:600; color:<%= isLow ? '#fca5a5' : '#f3f4f6' %>;"><%= name %></td>
+                        <td>
+                          <% if (isLow) { %>
+                            <span class="inv-status-low">Low</span>
+                          <% } else { %>
+                            <span class="inv-status-ok">In Stock</span>
+                          <% } %>
+                        </td>
+                        <td>
+                          <input type="number" name="stockValue" min="0" value="<%= qty %>" class="inv-qty-input" />
+                        </td>
+                        <td style="text-align:right;">
+                          <button type="submit" class="inv-save-btn">Update</button>
+                        </td>
+                      </form>
+                    </tr>
+                  <% }) %>
+                </tbody>
+              </table>
+            </div>
+          <% } else { %>
+            <p style="padding:1rem; color:#9ca3af; font-style:italic; margin:0;">No items found in <%= table %> category.</p>
+          <% } %>
+        </section>
+      <% }) %>
+    </div>
   </div>
 </main>
+
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const toggleAlerts = document.getElementById("toggle-alerts");
+    const alertsGrid = document.getElementById("alerts-grid");
+    const alertChevron = document.getElementById("alert-chevron");
+    if (toggleAlerts && alertsGrid) {
+      toggleAlerts.addEventListener("click", () => {
+        const hidden = alertsGrid.style.display === "none";
+        alertsGrid.style.display = hidden ? "grid" : "none";
+        alertChevron.textContent = hidden ? "Hide ▲" : "Show ▼";
+      });
+    }
+
+    const tabs = document.querySelectorAll(".inv-tab[data-category]");
+    const sections = document.querySelectorAll(".inventory-category");
+    const searchInput = document.getElementById("inventory-search");
+    const lowOnlyBtn = document.getElementById("low-only-btn");
+
+    let activeCategory = "all";
+    let lowOnly = false;
+
+    function applyFilters() {
+      const q = (searchInput ? searchInput.value : "").trim().toLowerCase();
+
+      sections.forEach((sec) => {
+        const catMatch = activeCategory === "all" || sec.dataset.category === activeCategory;
+        if (!catMatch) {
+          sec.style.display = "none";
+          return;
+        }
+
+        const rows = sec.querySelectorAll(".inventory-row");
+        let visibleCount = 0;
+        rows.forEach((row) => {
+          const nameMatch = !q || row.dataset.name.includes(q);
+          const lowMatch = !lowOnly || row.dataset.low === "1";
+          const show = nameMatch && lowMatch;
+          row.style.display = show ? "" : "none";
+          if (show) visibleCount++;
+        });
+
+        sec.style.display = (rows.length > 0 && visibleCount === 0 && (q || lowOnly)) ? "none" : "";
+      });
+    }
+
+    tabs.forEach((tab) => {
+      tab.addEventListener("click", () => {
+        tabs.forEach((t) => t.classList.remove("active"));
+        tab.classList.add("active");
+        activeCategory = tab.dataset.category;
+        applyFilters();
+      });
+    });
+
+    if (lowOnlyBtn) {
+      lowOnlyBtn.addEventListener("click", () => {
+        lowOnly = !lowOnly;
+        lowOnlyBtn.classList.toggle("active", lowOnly);
+        applyFilters();
+      });
+    }
+
+    if (searchInput) {
+      searchInput.addEventListener("input", applyFilters);
+    }
+  });
+</script>
 </body>
 </html>
